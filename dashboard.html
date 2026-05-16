@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market v1.0 - Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+    * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background: #000;
+    color: #fff;
+    padding: 20px;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background-image:
+      radial-gradient(1px 1px at 60px 80px, rgba(255, 51, 51, 0.8), transparent),
+      radial-gradient(1px 1px at 180px 200px, rgba(255, 51, 51, 0.6), transparent),
+      radial-gradient(1px 1px at 100px 300px, rgba(255, 51, 51, 0.7), transparent);
+    background-repeat: repeat;
+    background-size: 300px 400px;
+    z-index: 0;
+  }
+
+ .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+ .header {
+    background: rgba(20, 0, 0, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 51, 51, 0.4);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 30px rgba(255, 51, 51, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+ .header h1 {
+    font-size: 20px;
+    color: #ff3333;
+  }
+
+ .logout-btn,.export-btn,.reset-btn {
+    background: #ff3333;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+ .logout-btn:hover,.export-btn:hover,.reset-btn:hover {
+    background: #e60000;
+    box-shadow: 0 0 15px rgba(255, 51, 51, 0.6);
+  }
+
+ .reset-btn {
+    background: #666;
+  }
+
+ .welcome {
+    background: rgba(20, 0, 0, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 51, 51, 0.4);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(255, 51, 51, 0.3);
+  }
+
+ .product-select {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid #ff3333;
+    border-radius: 8px;
+    padding: 10px;
+    color: #fff;
+    margin-top: 10px;
+    width: 100%;
+    max-width: 300px;
+  }
+
+ .stok-container {
+    background: rgba(20, 0, 0, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 51, 51, 0.4);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 0 30px rgba(255, 51, 51, 0.3);
+  }
+
+ .stok-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #ff3333;
+  }
+
+ .stage {
+    border: 1px solid rgba(255, 51, 51, 0.2);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    background: rgba(0,0,0,0.3);
+  }
+
+ .stage h3 {
+    color: #ff6666;
+    margin-bottom: 8px;
+    font-size: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+ .stage p {
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+ .stage input,.stage select {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid #ff3333;
+    border-radius: 8px;
+    padding: 8px;
+    color: #fff;
+    margin: 5px 5px 5px 0;
+    width: 140px;
+  }
+
+ .stage button {
+    background: #ff3333;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 5px 0;
+  }
+
+ .stage button:hover {
+    background: #e60000;
+    box-shadow: 0 0 15px rgba(255, 51, 51, 0.6);
+  }
+
+ .btn-cacat {
+    background: #ff8800!important;
+  }
+
+ .btn-cacat:hover {
+    background: #e67a00!important;
+  }
+
+ .btn-log {
+    background: #333!important;
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+
+ .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+ .log-box {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255, 51, 51, 0.2);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+    max-height: 120px;
+    overflow-y: auto;
+    font-size: 13px;
+    display: none;
+  }
+
+ .log-box.show {
+    display: block;
+  }
+
+ .log-item {
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+ .log-item:last-child {
+    border-bottom: none;
+  }
+
+  @media (max-width: 768px) {
+   .grid-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  #logoutBtn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 8px 14px;
+    background: #ff3333;
+    border: 1px solid #ff5555;
+    border-radius: 6px;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+  }
+  #logoutBtn:hover {
+    background: #cc0000;
+  }
+</style>
+</head>
+<body>
+<button id="logoutBtn" onclick="logout()">Logout</button>
+<div class="container">
+  <div class="header">
+    <h1>Market v1.0</h1>
+    <div>
+      <button class="export-btn" onclick="exportExcel()">Export Excel</button>
+      <button class="reset-btn" onclick="resetSemua()">Reset Semua</button>
+    </div>
+  </div>
+
+  <div class="welcome">
+    <h2>Halo, <span id="usernameDisplay"></span>!</h2>
+    <p>wilujeung sumping di gudang  🔥</p>
+    <select id="produkSelect" class="product-select" onchange="gantiProduk()">
+      <option value="kaos">Kaos</option>
+      <option value="kemeja">Kemeja</option>
+      <option value="celana">Celana</option>
+      <option value="rok">rok</option>
+    </select>
+  </div>
+
+  <div class="stok-container">
+    <h2>Manajemen Stok Gudang - <span id="produkAktif">Kaos</span></h2>
+
+    <div class="stage">
+      <h3>
+                1. Beli Kain - Stok Kain Roll
+        <button class="btn-log" onclick="toggleLog('roll')">Riwayat</button>
+      </h3>
+      <p>Stok Saat Ini: <span id="stokKainRoll">0</span> Roll</p>
+      <div class="grid-2">
+        <input type="number" id="inputKainRoll" placeholder="Roll masuk">
+        <input type="number" id="pcsPerRoll" placeholder="Pcs per roll" value="pcs">
+      </div>
+      <button onclick="tambahKainRoll()">+ Masuk Gudang</button>
+      <button class="reset-btn" onclick="resetTahap('kainRoll')">Reset</button>
+
+      <p style="margin-top:15px;">Potong Kain:</p>
+      <div class="grid-2">
+        <input type="number" id="potongKainRoll" placeholder="Roll dipotong">
+        <input type="number" id="cacatPotong" placeholder="Roll cacat">
+      </div>
+      <button onclick="potongKain()">Potong</button>
+      <button class="btn-cacat" onclick="cacatPotong()">Catat Cacat</button>
+      <div id="logRoll" class="log-box"></div>
+    </div>
+
+    <div class="stage">
+      <h3>
+                2. Stok Kain Potong
+        <button class="btn-log" onclick="toggleLog('potong')">Riwayat</button>
+      </h3>
+      <p>Stok Saat Ini: <span id="stokKainPotong">0</span> Pcs</p>
+      <div class="grid-2">
+        <input type="number" id="jahitKainPotong" placeholder="Pcs dijahit">
+        <input type="number" id="cacatJahit" placeholder="Pcs cacat">
+      </div>
+      <button onclick="jahitKain()">Jahit</button>
+      <button class="btn-cacat" onclick="cacatJahit()">Catat Cacat</button>
+      <button class="reset-btn" onclick="resetTahap('kainPotong')">Reset</button>
+      <div id="logPotong" class="log-box"></div>
+    </div>
+
+    <div class="stage">
+      <h3>
+                3. Stok Jahit
+        <button class="btn-log" onclick="toggleLog('jahit')">Riwayat</button>
+      </h3>
+      <p>Stok Saat Ini: <span id="stokJahit">0</span> Pcs</p>
+      <div class="grid-2">
+        <input type="number" id="finishingJahit" placeholder="Pcs finishing">
+        <input type="number" id="cacatFinishing" placeholder="Pcs cacat">
+      </div>
+      <button onclick="finishing()">Finishing/QC</button>
+      <button class="btn-cacat" onclick="cacatFinishing()">Catat Cacat</button>
+      <button class="reset-btn" onclick="resetTahap('jahit')">Reset</button>
+      <div id="logJahit" class="log-box"></div>
+    </div>
+
+    <div class="stage">
+      <h3>
+                4. Stok Finishing
+        <button class="btn-log" onclick="toggleLog('finishing')">Riwayat</button>
+      </h3>
+      <p>Stok Saat Ini: <span id="stokFinishing">0</span> Pcs</p>
+      <div class="grid-2">
+        <input type="number" id="readyFinishing" placeholder="Pcs siap jual">
+        <input type="number" id="cacatReady" placeholder="Pcs cacat">
+      </div>
+      <button onclick="jadiReady()">Jadi Barang Ready</button>
+      <button class="btn-cacat" onclick="cacatReady()">Catat Cacat</button>
+      <button class="reset-btn" onclick="resetTahap('finishing')">Reset</button>
+      <div id="logFinishing" class="log-box"></div>
+    </div>
+
+    <div class="stage">
+      <h3>5. Stok Barang Ready</h3>
+      <p>Stok Siap Jual: <span id="stokReady">0</span> Pcs</p>
+      <button class="reset-btn" onclick="resetTahap('ready')">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let user = localStorage.getItem('savedUsername');
+if(!user){
+  window.location.href = 'Login.html';
+}
+document.getElementById('usernameDisplay').textContent = user;
+
+let produkAktif = localStorage.getItem('produkAktif') || 'kaos';
+document.getElementById('produkSelect').value = produkAktif;
+document.getElementById('produkAktif').textContent = produkAktif.charAt(0).toUpperCase() + produkAktif.slice(1);
+
+let stok = JSON.parse(localStorage.getItem('stok_' + produkAktif)) || {
+  kainRoll: 0, kainPotong: 0, jahit: 0, finishing: 0, ready: 0,
+  cacat: { potong: 0, jahit: 0, finishing: 0, ready: 0 }
+};
+
+let log = JSON.parse(localStorage.getItem('log_' + produkAktif)) || {
+  roll: [], potong: [], jahit: [], finishing: []
+};
+
+function gantiProduk() {
+  produkAktif = document.getElementById('produkSelect').value;
+  localStorage.setItem('produkAktif', produkAktif);
+  document.getElementById('produkAktif').textContent = produkAktif.charAt(0).toUpperCase() + produkAktif.slice(1);
+  stok = JSON.parse(localStorage.getItem('stok_' + produkAktif)) || {
+    kainRoll: 0, kainPotong: 0, jahit: 0, finishing: 0, ready: 0,
+    cacat: { potong: 0, jahit: 0, finishing: 0, ready: 0 }
+  };
+  log = JSON.parse(localStorage.getItem('log_' + produkAktif)) || {
+    roll: [], potong: [], jahit: [], finishing: []
+  };
+  updateStok();
+  renderLog();
+}
+
+function simpanData() {
+  localStorage.setItem('stok_' + produkAktif, JSON.stringify(stok));
+  localStorage.setItem('log_' + produkAktif, JSON.stringify(log));
+}
+
+function updateStok() {
+  document.getElementById('stokKainRoll').textContent = stok.kainRoll;
+  document.getElementById('stokKainPotong').textContent = stok.kainPotong;
+  document.getElementById('stokJahit').textContent = stok.jahit;
+  document.getElementById('stokFinishing').textContent = stok.finishing;
+  document.getElementById('stokReady').textContent = stok.ready;
+  simpanData();
+}
+
+function tambahLog(tahap, aksi, jumlah) {
+  let waktu = new Date().toLocaleString('id-ID');
+  log[tahap].unshift(`[${waktu}] ${aksi}: ${jumlah}`);
+  if(log[tahap].length > 20) log[tahap].pop();
+  renderLog();
+}
+
+function renderLog() {
+  document.getElementById('logRoll').innerHTML = log.roll.map(x => `<div class="log-item">${x}</div>`).join('');
+  document.getElementById('logPotong').innerHTML = log.potong.map(x => `<div class="log-item">${x}</div>`).join('');
+  document.getElementById('logJahit').innerHTML = log.jahit.map(x => `<div class="log-item">${x}</div>`).join('');
+  document.getElementById('logFinishing').innerHTML = log.finishing.map(x => `<div class="log-item">${x}</div>`).join('');
+}
+
+function toggleLog(tahap) {
+  document.getElementById('log' + tahap.charAt(0).toUpperCase() + tahap.slice(1)).classList.toggle('show');
+}
+
+function tambahKainRoll() {
+  let jumlah = parseInt(document.getElementById('inputKainRoll').value) || 0;
+  if(jumlah > 0) {
+    stok.kainRoll += jumlah;
+    tambahLog('roll', 'Masuk Gudang', jumlah + ' roll');
+    updateStok();
+    document.getElementById('inputKainRoll').value = '';
+  }
+}
+
+function potongKain() {
+  let roll = parseInt(document.getElementById('potongKainRoll').value) || 0;
+  let pcsPerRoll = parseInt(document.getElementById('pcsPerRoll').value) || 100;
+  if(roll > 0 && roll <= stok.kainRoll) {
+    stok.kainRoll -= roll;
+    stok.kainPotong += roll * pcsPerRoll;
+    tambahLog('roll', 'Diproses Potong', roll + ' roll');
+    tambahLog('potong', 'Masuk Stok Potong', roll * pcsPerRoll + ' pcs');
+    updateStok();
+    document.getElementById('potongKainRoll').value = '';
+  } else {
+    alert('Stok roll tidak cukup!');
+  }
+}
+
+function cacatPotong() {
+  let cacat = parseInt(document.getElementById('cacatPotong').value) || 0;
+  let pcsPerRoll = parseInt(document.getElementById('pcsPerRoll').value) || 100;
+  if(cacat > 0 && cacat <= stok.kainRoll) {
+    stok.kainRoll -= cacat;
+    stok.cacat.potong += cacat * pcsPerRoll;
+    tambahLog('roll', 'Cacat', cacat + ' roll');
+    updateStok();
+    document.getElementById('cacatPotong').value = '';
+  }
+}
+
+function jahitKain() {
+  let pcs = parseInt(document.getElementById('jahitKainPotong').value) || 0;
+  if(pcs > 0 && pcs <= stok.kainPotong) {
+    stok.kainPotong -= pcs;
+    stok.jahit += pcs;
+    tambahLog('potong', 'Diproses Jahit', pcs + ' pcs');
+    tambahLog('jahit', 'Masuk Stok Jahit', pcs + ' pcs');
+    updateStok();
+    document.getElementById('jahitKainPotong').value = '';
+  } else {
+    alert('Stok potong tidak cukup!');
+  }
+}
+
+function cacatJahit() {
+  let cacat = parseInt(document.getElementById('cacatJahit').value) || 0;
+  if(cacat > 0 && cacat <= stok.kainPotong) {
+    stok.kainPotong -= cacat;
+    stok.cacat.jahit += cacat;
+    tambahLog('potong', 'Cacat', cacat + ' pcs');
+    updateStok();
+    document.getElementById('cacatJahit').value = '';
+  }
+}
+
+function finishing() {
+  let pcs = parseInt(document.getElementById('finishingJahit').value) || 0;
+  if(pcs > 0 && pcs <= stok.jahit) {
+    stok.jahit -= pcs;
+    stok.finishing += pcs;
+    tambahLog('jahit', 'Diproses Finishing', pcs + ' pcs');
+    tambahLog('finishing', 'Masuk Stok Finishing', pcs + ' pcs');
+    updateStok();
+    document.getElementById('finishingJahit').value = '';
+  } else {
+    alert('Stok jahit tidak cukup!');
+  }
+}
+
+function cacatFinishing() {
+  let cacat = parseInt(document.getElementById('cacatFinishing').value) || 0;
+  if(cacat > 0 && cacat <= stok.jahit) {
+    stok.jahit -= cacat;
+    stok.cacat.finishing += cacat;
+    tambahLog('jahit', 'Cacat', cacat + ' pcs');
+    updateStok();
+    document.getElementById('cacatFinishing').value = '';
+  }
+}
+
+function jadiReady() {
+  let pcs = parseInt(document.getElementById('readyFinishing').value) || 0;
+  if(pcs > 0 && pcs <= stok.finishing) {
+    stok.finishing -= pcs;
+    stok.ready += pcs;
+    tambahLog('finishing', 'Jadi Ready', pcs + ' pcs');
+    updateStok();
+    document.getElementById('readyFinishing').value = '';
+  } else {
+    alert('Stok finishing tidak cukup!');
+  }
+}
+
+function cacatReady() {
+  let cacat = parseInt(document.getElementById('cacatReady').value) || 0;
+  if(cacat > 0 && cacat <= stok.finishing) {
+    stok.finishing -= cacat;
+    stok.cacat.ready += cacat;
+    tambahLog('finishing', 'Cacat', cacat + ' pcs');
+    updateStok();
+    document.getElementById('cacatReady').value = '';
+  }
+}
+
+function resetTahap(tahap) {
+  if(!confirm('Yakin reset stok tahap ini?')) return;
+  stok[tahap] = 0;
+  updateStok();
+  alert('Stok tahap ' + tahap + ' sudah direset');
+}
+
+function resetSemua() {
+  if(!confirm('Yakin reset SEMUA stok produk ini?')) return;
+  stok = { kainRoll: 0, kainPotong: 0, jahit: 0, finishing: 0, ready: 0, cacat: { potong: 0, jahit: 0, finishing: 0, ready: 0 } };
+  log = { roll: [], potong: [], jahit: [], finishing: [] };
+  updateStok();
+  renderLog();
+  alert('Semua stok sudah direset shifu');
+}
+
+function exportExcel() {
+  let data = [
+    ['Produk', produkAktif],
+    ['Stok Kain Roll', stok.kainRoll],
+    ['Stok Kain Potong', stok.kainPotong],
+    ['Stok Jahit', stok.jahit],
+    ['Stok Finishing', stok.finishing],
+    ['Stok Ready', stok.ready],
+    [],
+    ['Cacat Potong', stok.cacat.potong],
+    ['Cacat Jahit', stok.cacat.jahit],
+    ['Cacat Finishing', stok.cacat.finishing],
+    ['Cacat Ready', stok.cacat.ready]
+  ];
+  let ws = XLSX.utils.aoa_to_sheet(data);
+  let wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Stok');
+  XLSX.writeFile(wb, 'Stok_Gudang_' + produkAktif + '_' + new Date().toISOString().split('T')[0] + '.xlsx');
+}
+
+function logout(){
+  localStorage.removeItem('savedUsername');
+  window.location.href = 'index.html';
+}
+
+updateStok();
+renderLog();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market v1.0 - Login</title>
+<style>
+    * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Titik merah halus di background */
+  body::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-image: 
+      radial-gradient(1px 1px at 60px 80px, rgba(255, 51, 51, 0.8), transparent),
+      radial-gradient(1px 1px at 180px 200px, rgba(255, 51, 51, 0.6), transparent),
+      radial-gradient(1px 1px at 100px 300px, rgba(255, 51, 51, 0.7), transparent),
+      radial-gradient(1px 1px at 250px 150px, rgba(255, 51, 51, 0.5), transparent);
+    background-repeat: repeat;
+    background-size: 300px 400px;
+  }
+
+  .login-box {
+    background: rgba(20, 0, 0, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 51, 51, 0.4);
+    border-radius: 20px;
+    padding: 40px 28px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255, 51, 51, 0.3);
+    position: relative;
+    z-index: 1;
+  }
+
+  .logo {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 24px;
+    background: #ff3333;
+    border-radius: 16px;
+  }
+
+  h2 {
+    color: #fff;
+    margin-bottom: 30px;
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    padding: 15px 16px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(255, 51, 51, 0.5);
+    border-radius: 12px;
+    background: rgba(30, 0, 0, 0.7);
+    font-size: 15px;
+    outline: none;
+    color: #fff;
+  }
+
+  input:focus {
+    border-color: #ff3333;
+    box-shadow: 0 0 10px rgba(255, 51, 51, 0.4);
+  }
+
+  input::placeholder {
+    color: #aaa;
+  }
+
+  .password-wrap {
+    position: relative;
+  }
+
+  .toggle-pass {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 20px;
+  }
+
+  button {
+    width: 100%;
+    padding: 15px;
+    background: #ff3333;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 16px;
+    color: #fff;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    background: #e60000;
+    box-shadow: 0 0 20px rgba(255, 51, 51, 0.6);
+  }
+</style>
+</head>
+<body>
+<main>
+<div class="login-box">
+  <div class="logo"></div>
+  
+  <h2>Market v1.0</h2>
+  
+  <form id="loginForm">
+    <input type="text" id="username" placeholder="Username" required>
+    
+    <div class="password-wrap">
+      <input type="password" id="password" placeholder="Password" required>
+      <span class="toggle-pass" onclick="togglePass()">👁️</span>
+    </div>
+    
+    <button type="submit">MASUK</button>
+  </form>
+</div>
+</main>
+<script>
+function togglePass(){
+  let pass = document.getElementById('password');
+  pass.type = pass.type === 'password' ? 'text' : 'password';
+}
+
+document.getElementById('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+});
+</script>
+<script>
+// Isi otomatis username kalau ada yang tersimpan
+window.onload = function() {
+  let savedUser = localStorage.getItem('savedUsername');
+  if(savedUser) {
+    document.getElementById('username').value = savedUser;
+  }
+}
+
+function togglePass(){
+  let pass = document.getElementById('password');
+  pass.type = pass.type === 'password' ? 'text' : 'password';
+}
+
+document.getElementById('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  let user = document.getElementById('username').value.trim();
+  let pass = document.getElementById('password').value.trim();
+  
+  // Simpan username ke localStorage
+  localStorage.setItem('savedUsername', user);
+  
+  // Cek login
+  if(user === 'Nukahiji' && pass === 'hijihiji91'){
+    window.location.href = 'dashboard.html'; // arahkan ke halaman berikutnya
+  } else {
+    alert('Username atau password salah!');
+  }
+});
+</script>
+
+</body>
+</html>
